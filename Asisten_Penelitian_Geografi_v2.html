@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoSmart Sulsel v2.0 - AI Asisten Penelitian Geografi Offline</title>
+    <!--
+        Karya Digital Guru: GeoSmart Sulsel v2.0
+        Pengembang: [Nama Lengkap & Gelar Guru] - [Nama SMA/MA di Sulawesi Selatan]
+        Lisensi: Open Educational Resource (CC BY-NC-SA 4.0)
+        Teknologi: HTML5, CSS3, Vanilla JS murni (Offline Rule-Based Algorithm)
+    -->
+    <style>
+        :root {
+            --primary: #1b4332;
+            --secondary: #2d6a4f;
+            --accent: #d8f3dc;
+            --accent-border: #52b788;
+            --bg: #f4f7f5;
+            --text: #1f2937;
+            --muted: #475569;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 28px 20px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+        }
+        header h1 { margin: 0; font-size: 1.85rem; letter-spacing: 0.3px; }
+        header p { margin: 6px 0 0; opacity: 0.92; font-size: 0.95rem; }
+        .badge-offline {
+            display: inline-block;
+            margin-top: 10px;
+            background: rgba(255, 255, 255, 0.18);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .container {
+            max-width: 920px;
+            margin: 24px auto;
+            padding: 0 16px;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            flex: 1;
+            min-width: 180px;
+            padding: 13px 16px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: var(--text);
+            font-weight: 700;
+            font-size: 0.95rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .tab-btn:hover { background: #e2e8f0; }
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 10px rgba(27, 67, 50, 0.2);
+        }
+        .card {
+            background: white;
+            padding: 28px;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+            display: none;
+        }
+        .card.active { display: block; }
+        h2 { color: var(--primary); margin-top: 0; }
+        .modul-box {
+            margin-bottom: 16px;
+            padding: 16px;
+            background: #f8fafc;
+            border-left: 4px solid var(--secondary);
+            border-radius: 8px;
+        }
+        .badge {
+            display: inline-block;
+            background: var(--secondary);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 5px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .form-group { margin-bottom: 16px; }
+        label { display: block; font-weight: 600; margin-bottom: 6px; color: #1e293b; }
+        .hint-text { font-size: 0.83rem; color: var(--muted); margin-top: 4px; display: block; }
+        select, input[type="text"] {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: #fff;
+        }
+        select:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.15);
+        }
+        .btn-action {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 13px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 8px;
+            transition: background 0.2s;
+        }
+        .btn-action:hover { background: var(--primary); }
+        .btn-secondary {
+            background: #0f766e;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 12px;
+            transition: background 0.2s;
+        }
+        .btn-secondary:hover { background: #115e59; }
+        .btn-use-title {
+            background: var(--accent);
+            color: var(--primary);
+            border: 1px solid var(--accent-border);
+            padding: 8px 14px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+            display: inline-block;
+            transition: all 0.2s;
+        }
+        .btn-use-title:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        .result-container {
+            margin-top: 24px;
+            display: none;
+        }
+        .riset-item {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-left: 5px solid var(--primary);
+            border-radius: 8px;
+            padding: 16px 18px;
+            margin-bottom: 16px;
+        }
+        .riset-item h3 {
+            margin: 0 0 10px 0;
+            color: var(--primary);
+            font-size: 1.08rem;
+        }
+        .riset-item p { margin: 6px 0; font-size: 0.95rem; }
+        .skor-box {
+            margin-top: 14px;
+            margin-bottom: 18px;
+            padding: 16px;
+            background: var(--accent);
+            border-left: 5px solid var(--primary);
+            border-radius: 8px;
+            display: none;
+        }
+        .source-note {
+            margin-top: 16px;
+            padding-top: 10px;
+            border-top: 1px dashed #cbd5e1;
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            margin-bottom: 16px;
+            font-size: 0.92rem;
+        }
+        th, td {
+            border: 1px solid #cbd5e1;
+            padding: 10px 12px;
+            text-align: left;
+        }
+        th { background-color: var(--primary); color: white; }
+        td.center, th.center { text-align: center; }
+        footer {
+            text-align: center;
+            padding: 22px 16px;
+            font-size: 0.85rem;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+        .print-only-header { display: none; }
+        @media print {
+            .tabs, header, footer, .btn-action, .btn-secondary, #modul, #generator, .no-print, .skor-box { display: none !important; }
+            body { background: white; }
+            .container { max-width: 100%; margin: 0; padding: 0; }
+            #instrumen { display: block !important; box-shadow: none; padding: 0; }
+            .print-only-header {
+                display: block;
+                text-align: center;
+                border-bottom: 2px solid #000;
+                padding-bottom: 10px;
+                margin-bottom: 16px;
+            }
+            th { background-color: #e2e8f0 !important; color: #000 !important; -webkit-print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🌍 GeoSmart Sulsel <span style="font-size:0.9rem; font-weight:normal;">(v2.0)</span></h1>
+    <p>AI Research Assistant &amp; Generator Judul Penelitian Geografi (SMA Fase E &amp; F)</p>
+    <span class="badge-offline">⚡ Mode Offline 100% — Tanpa Server &amp; Kuota Internet</span>
+</header>
+
+<div class="container">
+    <div class="tabs">
+        <button id="btn-tab-modul" class="tab-btn active" onclick="bukaTab('modul', this)">1. Modul Pendekatan</button>
+        <button id="btn-tab-generator" class="tab-btn" onclick="bukaTab('generator', this)">2. AI Generator Riset</button>
+        <button id="btn-tab-instrumen" class="tab-btn" onclick="bukaTab('instrumen', this)">3. Instrumen Lapangan</button>
+    </div>
+
+    <!-- TAB 1: MODUL RINGKAS -->
+    <div id="modul" class="card active">
+        <h2>Alur &amp; 3 Pendekatan Penelitian Geografi</h2>
+        <p>Langkah-langkah penelitian geografi dimulai dari <strong>merumuskan masalah</strong>, <strong>menyusun hipotesis</strong>, <strong>mengumpulkan data lapangan</strong>, <strong>menganalisis data</strong>, hingga <strong>menarik kesimpulan</strong>. Tentukan sudut pandang penelitianmu berdasarkan 3 pendekatan utama:</p>
+        
+        <div class="modul-box">
+            <span class="badge">1. Pendekatan Keruangan (Spasial)</span>
+            <p style="margin: 4px 0 0;">Mengkaji <strong>lokasi, pola persebaran, dan struktur ruang</strong> suatu fenomena geosfer.<br>
+            <em>Contoh Kontekstual Sulsel:</em> Analisis Pola Persebaran Permukiman Kumuh di Bantaran Sungai Tallo, Kota Makassar.</p>
+        </div>
+
+        <div class="modul-box">
+            <span class="badge">2. Pendekatan Kelingkungan (Ekologi)</span>
+            <p style="margin: 4px 0 0;">Mengkaji <strong>interaksi timbal balik antara aktivitas manusia dan lingkungan fisiknya</strong>.<br>
+            <em>Contoh Kontekstual Sulsel:</em> Dampak Alih Fungsi Lahan Hutan Menjadi Kebun Sayur terhadap Kerawanan Longsor di Malino, Kabupaten Gowa.</p>
+        </div>
+
+        <div class="modul-box">
+            <span class="badge">3. Pendekatan Kompleks Wilayah (Regional)</span>
+            <p style="margin: 4px 0 0;">Gabungan analisis keruangan dan kelingkungan yang mengkaji <strong>keterkaitan dan interaksi antarwilayah berbeda</strong>.<br>
+            <em>Contoh Kontekstual Sulsel:</em> Pengaruh Distribusi Pasokan Beras dari Kabupaten Sidrap terhadap Ketahanan Pangan dan Harga Pasar di Kota Makassar.</p>
+        </div>
+
+        <div class="source-note">
+            <strong>Sumber Materi:</strong> Disusun oleh Guru Pengembang mengacu pada Capaian Pembelajaran Geografi Fase E/F Kurikulum Merdeka (Kemendikbudristek).
+        </div>
+    </div>
+
+    <!-- TAB 2: AI GENERATOR JUDUL OFFLINE -->
+    <div id="generator" class="card">
+        <h2>🤖 AI Research Assistant (Vanilla JS Offline)</h2>
+        <p>Masukkan parameter penelitianmu di bawah ini. Sistem akan menghasilkan <strong>3 rekomendasi judul penelitian geografi</strong> (Spasial, Ekologi, dan Kompleks Wilayah) beserta <strong>rumusan masalah</strong> dan <strong>hipotesisnya</strong> secara instan.</p>
+
+        <div class="form-group">
+            <label for="fenomena">1. Jenis Fenomena Geosfer:</label>
+            <select id="fenomena">
+                <option value="Lithosfer">Lithosfer (Tanah, Lereng, Erosi, Longsor, Pertambangan)</option>
+                <option value="Hidrosfer">Hidrosfer (Sungai, Banjir, Drainase, Pesisir, Kualitas Air)</option>
+                <option value="Atmosfer">Atmosfer (Curah Hujan, Iklim Mikro, Suhu Udara, Kekeringan)</option>
+                <option value="Antroposfer">Antroposfer (Permukiman, Alih Fungsi Lahan, Kependudukan, Wisata)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="lokasi">2. Lokasi Penelitian (Desa / Kecamatan / Kabupaten di Sulawesi Selatan):</label>
+            <input type="text" id="lokasi" placeholder="Contoh: Kecamatan Bantimurung, Maros / Rantepao, Toraja Utara / Kota Parepare / Kab. Sidrap">
+            <span class="hint-text">Tuliskan nama desa, kecamatan, atau kabupaten/kota di Sulawesi Selatan yang menjadi lokasi pengamatanmu.</span>
+        </div>
+
+        <div class="form-group">
+            <label for="masalah">3. Fokus Masalah / Fenomena yang Diamati:</label>
+            <input type="text" id="masalah" placeholder="Contoh: alih fungsi lahan pertanian menjadi permukiman / genangan banjir musiman">
+            <span class="hint-text">Tuliskan fenomena lingkungan atau sosial utama yang terjadi di lokasi tersebut.</span>
+        </div>
+
+        <button class="btn-action" onclick="tampilkanHasilRiset()">✨ Hasilkan 3 Rekomendasi Rancangan Penelitian</button>
+
+        <div id="hasilRiset" class="result-container"></div>
+    </div>
+
+    <!-- TAB 3: INSTRUMEN SIAP CETAK & KALKULATOR SKOR -->
+    <div id="instrumen" class="card">
+        <div class="print-only-header">
+            <h2 style="margin:0; color:#000;">INSTRUMEN PENELITIAN GEOGRAFI LAPANGAN</h2>
+            <p style="margin:4px 0 0; font-size:0.9rem;">Portal Pembelajaran GeoSmart Sulsel v2.0 – SMA Fase E &amp; F</p>
+        </div>
+
+        <h2 class="no-print">📋 Instrumen Observasi &amp; Angket Lapangan</h2>
+        <p class="no-print">Lengkapi identitas kelompok di bawah ini. Kamu dapat mencetak instrumen kosong untuk survei lapangan, atau langsung menghitung persentase skor hasil angket responden secara otomatis.</p>
+        
+        <div class="form-group">
+            <label for="namaPeneliti">Nama Peneliti / Kelompok &amp; Kelas:</label>
+            <input type="text" id="namaPeneliti" placeholder="Contoh: Kelompok 2 (Andi, Budi, Citra) - Kelas X.1">
+        </div>
+
+        <div class="form-group">
+            <label for="judulTerpilih">Judul Penelitian yang Digunakan:</label>
+            <input type="text" id="judulTerpilih" placeholder="Klik 'Gunakan Judul Ini di Instrumen' pada Tab 2 atau ketik judulmu...">
+        </div>
+
+        <h4>A. Lembar Ceklis Observasi Geosfer (Diisi Peneliti)</h4>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:22%;">Aspek Geosfer</th>
+                    <th style="width:53%;">Indikator Pengamatan Lapangan</th>
+                    <th class="center" style="width:25%;">Kondisi (Centang)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Lithosfer &amp; Pedosfer</strong></td>
+                    <td>Terdapat indikasi erosi tanah, retakan lereng, atau perubahan kontur lahan</td>
+                    <td class="center"><input type="checkbox"> Ya &nbsp;&nbsp; <input type="checkbox"> Tidak</td>
+                </tr>
+                <tr>
+                    <td><strong>Hidrosfer</strong></td>
+                    <td>Saluran drainase tersumbat, banjir/genangan musiman, atau air keruh</td>
+                    <td class="center"><input type="checkbox"> Ya &nbsp;&nbsp; <input type="checkbox"> Tidak</td>
+                </tr>
+                <tr>
+                    <td><strong>Biosfer</strong></td>
+                    <td>Berkurangnya ruang terbuka hijau atau tutupan vegetasi alami</td>
+                    <td class="center"><input type="checkbox"> Ya &nbsp;&nbsp; <input type="checkbox"> Tidak</td>
+                </tr>
+                <tr>
+                    <td><strong>Antroposfer</strong></td>
+                    <td>Pertumbuhan bangunan padat dan aktivitas ekonomi warga dominan</td>
+                    <td class="center"><input type="checkbox"> Ya &nbsp;&nbsp; <input type="checkbox"> Tidak</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h4>B. Angket Persepsi Masyarakat (Skala 1 = STS, 2 = TS, 3 = S, 4 = SS)</h4>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:56%;">Pernyataan Kuesioner Responden</th>
+                    <th class="center" style="width:11%;">1 (STS)</th>
+                    <th class="center" style="width:11%;">2 (TS)</th>
+                    <th class="center" style="width:11%;">3 (S)</th>
+                    <th class="center" style="width:11%;">4 (SS)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1. Warga merasakan perubahan kondisi lingkungan dalam 5 tahun terakhir.</td>
+                    <td class="center"><input type="radio" name="q1" value="1"></td>
+                    <td class="center"><input type="radio" name="q1" value="2"></td>
+                    <td class="center"><input type="radio" name="q1" value="3"></td>
+                    <td class="center"><input type="radio" name="q1" value="4"></td>
+                </tr>
+                <tr>
+                    <td>2. Aktivitas manusia turut memengaruhi kondisi fenomena di wilayah ini.</td>
+                    <td class="center"><input type="radio" name="q2" value="1"></td>
+                    <td class="center"><input type="radio" name="q2" value="2"></td>
+                    <td class="center"><input type="radio" name="q2" value="3"></td>
+                    <td class="center"><input type="radio" name="q2" value="4"></td>
+                </tr>
+                <tr>
+                    <td>3. Fenomena ini berdampak pada aktivitas ekonomi &amp; kesehatan warga.</td>
+                    <td class="center"><input type="radio" name="q3" value="1"></td>
+                    <td class="center"><input type="radio" name="q3" value="2"></td>
+                    <td class="center"><input type="radio" name="q3" value="3"></td>
+                    <td class="center"><input type="radio" name="q3" value="4"></td>
+                </tr>
+                <tr>
+                    <td>4. Sudah ada upaya mitigasi atau adaptasi bersama dari warga setempat.</td>
+                    <td class="center"><input type="radio" name="q4" value="1"></td>
+                    <td class="center"><input type="radio" name="q4" value="2"></td>
+                    <td class="center"><input type="radio" name="q4" value="3"></td>
+                    <td class="center"><input type="radio" name="q4" value="4"></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Fitur Baru v2.0: Kalkulator Skor Angket Otomatis -->
+        <button class="btn-secondary no-print" onclick="hitungSkorAngket()">🧮 Hitung Persentase Skor Angket (Simulasi Olah Data)</button>
+        <div id="hasilSkorAngket" class="skor-box"></div>
+
+        <button class="btn-action" onclick="window.print()">🖨️ Cetak / Simpan Instrumen (PDF)</button>
+    </div>
+</div>
+
+<footer>
+    <strong>GeoSmart Sulsel v2.0</strong> — Dikembangkan oleh <strong>[Isi Nama Lengkap &amp; Gelar Guru]</strong> ([Isi Nama SMA/MA di Sulawesi Selatan])<br>
+    Program 10.000 Karya Digital Guru Tahun 2026 – Dinas Pendidikan Provinsi Sulawesi Selatan | Lisensi Terbuka Pendidikan (CC BY-NC-SA 4.0)
+</footer>
+
+<script>
+    let daftarRekomendasiAktif = [];
+
+    /**
+     * Navigasi antar-tab portal pembelajaran
+     */
+    function bukaTab(tabId, btn) {
+        document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    /**
+     * Fungsi Utama: generateRisetGeografi(fenomena, lokasi, masalah)
+     * Vanilla JavaScript murni (offline, rule-based algorithm, tanpa library luar)
+     */
+    function generateRisetGeografi(fenomena, lokasi, masalah) {
+        const jenisFenomena = (fenomena || "Antroposfer").trim().toLowerCase();
+        const titikLokasi = (lokasi || "Wilayah Sekitar Sekolah").trim();
+        const fokusMasalah = (masalah || "dinamika perubahan lingkungan").trim();
+
+        const kamusGeosfer = {
+            lithosfer: {
+                lapisan: "Lithosfer",
+                variabelSpasial: "kemiringan lereng, jenis batuan, dan struktur tanah",
+                variabelEkologi: "tingkat kerawanan erosi dan gerakan massa tanah (longsor)",
+                interaksiWilayah: "wilayah dataran rendah dan daerah aliran sungai (DAS) di bagian hilir"
+            },
+            hidrosfer: {
+                lapisan: "Hidrosfer",
+                variabelSpasial: "kapasitas saluran drainase, morfologi sungai, dan tutupan lahan",
+                variabelEkologi: "frekuensi genangan banjir serta penurunan kualitas air permukaan",
+                interaksiWilayah: "kawasan permukiman padat dan zona pesisir di sekitarnya"
+            },
+            atmosfer: {
+                lapisan: "Atmosfer",
+                variabelSpasial: "pola distribusi curah hujan, suhu udara mikro, dan arah angin lokal",
+                variabelEkologi: "produktivitas lahan pertanian dan kenyamanan termal permukiman",
+                interaksiWilayah: "wilayah penyangga komoditas pangan dan pusat distribusi regional"
+            },
+            antroposfer: {
+                lapisan: "Antroposfer",
+                variabelSpasial: "kepadatan penduduk, aksesibilitas jaringan jalan, dan pola tata ruang",
+                variabelEkologi: "perubahan alih fungsi lahan dan daya dukung lingkungan permukiman",
+                interaksiWilayah: "kawasan pinggiran kota (sub-urban) yang berbatasan langsung"
+            }
+        };
+
+        const profil = kamusGeosfer[jenisFenomena] || kamusGeosfer.antroposfer;
+        const kapitalAwal = (str) => str.charAt(0).toUpperCase() + str.slice(1);
+        const masalahKapital = kapitalAwal(fokusMasalah);
+        const masalahKecil = fokusMasalah.toLowerCase();
+
+        return [
+            {
+                nomor: 1,
+                pendekatan: "Pendekatan Keruangan (Spasial)",
+                fenomenaGeosfer: profil.lapisan,
+                judul: `Analisis Pola Persebaran Spasial ${masalahKapital} Berdasarkan ${kapitalAwal(profil.variabelSpasial)} di ${titikLokasi}`,
+                rumusanMasalah: `Bagaimana pola persebaran keruangan serta faktor lokasi yang memengaruhi terjadinya ${masalahKecil} di ${titikLokasi}?`,
+                hipotesis: `Terdapat pola persebaran ${masalahKecil} yang mengelompok (clustered) pada zona tertentu di ${titikLokasi} yang dipengaruhi secara signifikan oleh ${profil.variabelSpasial}.`
+            },
+            {
+                nomor: 2,
+                pendekatan: "Pendekatan Kelingkungan (Ekologi)",
+                fenomenaGeosfer: profil.lapisan,
+                judul: `Pengaruh ${masalahKapital} terhadap ${kapitalAwal(profil.variabelEkologi)} serta Upaya Adaptasi Masyarakat di ${titikLokasi}`,
+                rumusanMasalah: `Bagaimana interaksi timbal balik antara aktivitas manusia dan fenomena ${masalahKecil} terhadap ${profil.variabelEkologi} di ${titikLokasi}?`,
+                hipotesis: `Peningkatan intensitas ${masalahKecil} berbanding lurus dengan meningkatnya ${profil.variabelEkologi}, sehingga mendorong masyarakat di ${titikLokasi} mengembangkan strategi adaptasi lingkungan.`
+            },
+            {
+                nomor: 3,
+                pendekatan: "Pendekatan Kompleks Wilayah (Regional)",
+                fenomenaGeosfer: profil.lapisan,
+                judul: `Keterkaitan Fenomena ${masalahKapital} di ${titikLokasi} terhadap Dinamika Keruangan pada ${kapitalAwal(profil.interaksiWilayah)}`,
+                rumusanMasalah: `Bagaimana keterkaitan antarwilayah memengaruhi dampak lanjutan dari ${masalahKecil} di ${titikLokasi} terhadap ${profil.interaksiWilayah}?`,
+                hipotesis: `Fenomena ${masalahKecil} yang berlangsung di ${titikLokasi} tidak hanya berdampak secara lokal, tetapi juga memicu perubahan interaksi wilayah dan kerentanan pada ${profil.interaksiWilayah}.`
+            }
+        ];
+    }
+
+    /**
+     * Menampilkan 3 kartu rekomendasi riset beserta tombol salin otomatis ke Tab 3
+     */
+    function tampilkanHasilRiset() {
+        const fenomena = document.getElementById('fenomena').value;
+        const lokasi = document.getElementById('lokasi').value;
+        const masalah = document.getElementById('masalah').value;
+
+        daftarRekomendasiAktif = generateRisetGeografi(fenomena, lokasi, masalah);
+        const wadah = document.getElementById('hasilRiset');
+
+        let htmlOutput = `<h3 style="color:#1b4332; margin-bottom:12px;">📌 3 Rekomendasi Rancangan Penelitian (Aspek ${daftarRekomendasiAktif[0].fenomenaGeosfer}):</h3>`;
+
+        daftarRekomendasiAktif.forEach((item, index) => {
+            htmlOutput += `
+                <div class="riset-item">
+                    <span class="badge">Opsi ${item.nomor}: ${item.pendekatan}</span>
+                    <h3>${item.judul}</h3>
+                    <p><strong>Rumusan Masalah:</strong> ${item.rumusanMasalah}</p>
+                    <p><strong>Hipotesis Awal:</strong> ${item.hipotesis}</p>
+                    <button class="btn-use-title" onclick="gunakanJudulKeInstrumen(${index})">📋 Gunakan Judul Ini di Instrumen</button>
+                </div>
+            `;
+        });
+
+        wadah.innerHTML = htmlOutput;
+        wadah.style.display = "block";
+    }
+
+    /**
+     * Fitur Baru v2.0 (Tindak Lanjut LK-4 No. 1):
+     * Menyalin judul terpilih secara otomatis ke kolom judul Tab 3 dan berpindah ke Tab 3
+     */
+    function gunakanJudulKeInstrumen(index) {
+        if (!daftarRekomendasiAktif[index]) return;
+        const judulDipilih = daftarRekomendasiAktif[index].judul;
+        document.getElementById('judulTerpilih').value = judulDipilih;
+
+        const btnTabInstrumen = document.getElementById('btn-tab-instrumen');
+        bukaTab('instrumen', btnTabInstrumen);
+        document.getElementById('judulTerpilih').focus();
+    }
+
+    /**
+     * Fitur Baru v2.0 (Tindak Lanjut LK-4 No. 2):
+     * Menghitung total skor dan persentase persepsi responden dari angket skala Likert (1-4)
+     */
+    function hitungSkorAngket() {
+        const pertanyaan = ['q1', 'q2', 'q3', 'q4'];
+        let totalSkor = 0;
+        let terjawab = 0;
+
+        pertanyaan.forEach(nama => {
+            const terpilih = document.querySelector(`input[name="${nama}"]:checked`);
+            if (terpilih) {
+                totalSkor += parseInt(terpilih.value, 10);
+                terjawab++;
+            }
+        });
+
+        const wadahSkor = document.getElementById('hasilSkorAngket');
+        wadahSkor.style.display = 'block';
+
+        if (terjawab < pertanyaan.length) {
+            wadahSkor.innerHTML = `<strong>⚠️ Perhatian:</strong> Silakan pilih skala penilaian (1–4) untuk seluruh pernyataan angket terlebih dahulu (${terjawab} dari ${pertanyaan.length} pernyataan terisi).`;
+            return;
+        }
+
+        const skorMaksimal = pertanyaan.length * 4;
+        const persentase = ((totalSkor / skorMaksimal) * 100).toFixed(1);
+        let kategori = "";
+
+        if (persentase >= 81.25) {
+            kategori = "Sangat Tinggi / Sangat Setuju";
+        } else if (persentase >= 62.5) {
+            kategori = "Tinggi / Setuju";
+        } else if (persentase >= 43.75) {
+            kategori = "Rendah / Kurang Setuju";
+        } else {
+            kategori = "Sangat Rendah / Tidak Setuju";
+        }
+
+        wadahSkor.innerHTML = `
+            <h4 style="margin:0 0 6px 0; color:#1b4332;">📊 Hasil Rekapitulasi Skor Persepsi Responden</h4>
+            <p style="margin:4px 0;"><strong>Total Skor Diperoleh:</strong> ${totalSkor} dari ${skorMaksimal}</p>
+            <p style="margin:4px 0;"><strong>Indeks Persentase:</strong> ${persentase}% (Kategori: <strong>${kategori}</strong>)</p>
+        `;
+    }
+</script>
+
+</body>
+</html>
+
+Gr. SADDANG H, S.Pd.
+SMAN 9 MAROS
